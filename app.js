@@ -29,6 +29,7 @@ function openDialog(){$('#applicationForm').reset();$('#applicationForm [name=da
 $('#today').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'});
 $('#addTop').addEventListener('click',openDialog);$('#addButton').addEventListener('click',openDialog);$('#emptyAdd').addEventListener('click',openDialog);
 $('#search').addEventListener('input',render);$('#filter').addEventListener('change',render);
+document.querySelectorAll('[data-dismiss-application]').forEach(button=>button.addEventListener('click',()=>$('#appDialog').close('cancel')));
 $('#applicationForm').addEventListener('submit',event=>{event.preventDefault();const data=new FormData(event.currentTarget);applications.push({id:crypto.randomUUID(),company:data.get('company').trim(),role:data.get('role').trim(),status:data.get('status'),date:data.get('date'),nextStep:data.get('nextStep').trim(),created:Date.now()});save();render();$('#appDialog').close()});
 $('#applicationRows').addEventListener('click',event=>{const button=event.target.closest('[data-delete]');if(!button)return;applications=applications.filter(a=>a.id!==button.dataset.delete);save();render()});
 $('#taskForm').addEventListener('submit',event=>{event.preventDefault();const input=$('#taskInput'),text=input.value.trim();if(!text)return;tasks.push({id:crypto.randomUUID(),text,done:false});input.value='';save();renderTasks()});
