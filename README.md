@@ -1,5 +1,7 @@
 # Launchpad — Placement Prep Tracker
 
+**Live App:** https://bnbek-1.github.io/launchpad-placement-tracker/
+
 A clean, lightweight placement and internship tracker for students. Keep applications organized, see your progress at a glance, and build a steady interview-prep habit.
 
 ## Features
