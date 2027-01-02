@@ -1,38 +1,85 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f5f6fa"><meta name="description" content="A simple, student-friendly internship and placement application tracker.">
-  <title>Launchpad — Placement Prep Tracker</title><link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Launchpad</title>
+  <meta name="description" content="Track internship and job applications from wishlist to offer, and fuel up with a prep checklist. Everything stays in your browser.">
+  <meta name="theme-color" content="#143a52">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <aside class="sidebar">
-    <a class="brand" href="#"><span class="brand-mark">L</span><span>launchpad<small>CAREER DASHBOARD</small></span></a>
-    <div class="side-label">WORKSPACE</div>
-    <button class="nav-item active"><span>▦</span> Overview</button>
-    <button class="nav-item" id="applicationsNav"><span>▤</span> Applications <b id="navCount">0</b></button>
-    <button class="nav-item" id="prepNav"><span>✓</span> Prep checklist</button>
-    <div class="sidebar-bottom"><div class="avatar">S</div><div><strong>Student workspace</strong><small>Your next opportunity starts here</small></div></div>
+  <aside id="pad">
+    <div class="name"><h1>Launchpad</h1><p id="countdown"></p></div>
+    <svg id="scene" viewBox="0 0 320 900" preserveAspectRatio="xMidYMax slice" role="img" aria-labelledby="scene-title">
+      <title id="scene-title">A rocket that fills with fuel as you finish prep tasks</title>
+      <defs><clipPath id="hull"><path d="M160 150C196 190 206 246 206 306V446H114V306C114 246 124 190 160 150Z"/></clipPath></defs>
+      <g fill="#fbf4e4"><circle cx="34" cy="176" r="2"/><circle cx="104" cy="150" r="1.8"/><circle cx="186" cy="190" r="2.2"/><circle cx="60" cy="290" r="1.8"/><circle cx="286" cy="330" r="2"/><circle cx="26" cy="400" r="1.6"/><circle cx="118" cy="330" r="1.6"/><circle cx="298" cy="440" r="1.6"/></g>
+      <circle cx="252" cy="222" r="34" fill="#f6c44f"/><circle cx="240" cy="212" r="6" fill="#e0a92f"/><circle cx="262" cy="234" r="8" fill="#e0a92f"/><circle cx="264" cy="210" r="3.5" fill="#e0a92f"/>
+      <g transform="translate(0 280)">
+      <path d="M0 470C50 436 96 456 130 440S230 420 320 452V620H0Z" fill="#e97b4a"/><path d="M0 512C70 480 130 506 190 490S280 478 320 492V620H0Z" fill="#d55a33"/>
+      <g id="tower" fill="none" stroke="#0c2536" stroke-width="5"><path d="M44 560V236M78 560V236M44 236H78"/><path d="M44 560L78 520 44 480 78 440 44 400 78 360 44 320 78 280 44 236" stroke-width="3"/><path d="M78 300H112M78 400H112" stroke-width="7"/></g>
+      <g id="rocket">
+        <g id="flame"><path d="M132 462C118 512 148 528 160 590 172 528 202 512 188 462Z" fill="#f6c44f"/><path d="M144 462C138 496 154 506 160 546 166 506 182 496 176 462Z" fill="#fff6dc"/></g>
+        <path d="M114 350L74 424V474L114 444ZM206 350L246 424V474L206 444Z" fill="#ee4f27"/><path d="M206 350L246 424V474L206 444Z" fill="#c93d1b"/>
+        <path d="M160 150C196 190 206 246 206 306V446H114V306C114 246 124 190 160 150Z" fill="#fbf4e4"/>
+        <g clip-path="url(#hull)"><rect id="fuel" x="100" y="446" width="120" height="0" fill="#f6c44f"/><path d="M178 140H220V450H178Z" fill="#0c2536" opacity=".12"/><path d="M100 130H220V212H100Z" fill="#ee4f27"/><path d="M178 130H220V212H178Z" fill="#c93d1b"/></g>
+        <circle cx="160" cy="262" r="25" fill="#143a52" stroke="#0c2536" stroke-width="6"/><path d="M146 254C150 246 158 242 166 243" stroke="#8fd0e4" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <path d="M122 446H198L190 466H130Z" fill="#0c2536"/>
+        <text id="fuel-text" x="160" y="402" text-anchor="middle">0%</text>
+      </g>
+      <path d="M96 560H224L240 580H80Z" fill="#0c2536"/><path d="M0 576H320V620H0Z" fill="#0c2536"/>
+      </g>
+    </svg>
+    <p class="fuel-note" id="fuel-note" aria-live="polite"></p>
   </aside>
-  <main class="main">
-    <header class="topbar"><div class="crumb">Workspace <span>/</span> Overview</div><div class="today" id="today"></div></header>
-    <section class="welcome"><div><div class="eyebrow">YOUR CAREER, IN FOCUS</div><h1>Build your next chapter.</h1><p>Keep applications moving and make a little progress every day.</p></div><button class="primary" id="addTop">＋ Add application</button></section>
-    <section class="stats" aria-label="Application summary">
-      <article class="stat-card"><div class="stat-top"><span>Total applications</span><span class="stat-icon lilac">▤</span></div><strong id="totalStat">0</strong><small>Opportunities on your radar</small></article>
-      <article class="stat-card"><div class="stat-top"><span>In progress</span><span class="stat-icon blue">◷</span></div><strong id="progressStat">0</strong><small>Waiting on the next step</small></article>
-      <article class="stat-card"><div class="stat-top"><span>Interviews</span><span class="stat-icon peach">✦</span></div><strong id="interviewStat">0</strong><small>Conversations to prepare for</small></article>
-      <article class="stat-card"><div class="stat-top"><span>Offers</span><span class="stat-icon green">↗</span></div><strong id="offerStat">0</strong><small>Every step counts</small></article>
+
+  <main>
+    <div id="sky">
+    <div class="bar">
+      <input id="search" type="search" placeholder="Find a company, role or next step" aria-label="Find an application">
+      <button class="go" id="add" type="button">Add application</button>
+    </div>
+
+    <section id="route" aria-labelledby="route-title">
+      <h2 id="route-title">Flight path</h2>
+      <svg class="clouds" viewBox="0 0 900 260" aria-hidden="true"><path d="M70 210c-50 0-52-62-6-66 6-50 80-60 98-16 44-22 86 14 70 48 34 4 30 34 2 34Z"/><path d="M520 130c-38 0-40-46-5-50 6-38 60-46 74-12 34-16 64 10 54 36 26 2 22 26 2 26Z"/><path d="M690 250c-58 0-60-70-8-76 8-58 92-68 112-18 52-24 98 16 82 56 38 4 34 38 4 38Z"/></svg>
+      <svg id="arc" aria-hidden="true"></svg>
+      <div id="stages"></div>
+      <p id="none" hidden></p>
     </section>
-    <section class="content-grid">
-      <article class="panel applications-panel"><div class="panel-heading"><div><h2>Applications</h2><p>Your opportunities, all in one place.</p></div><button class="secondary" id="addButton">＋ Add</button></div>
-        <div class="toolbar"><div class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="Search company or role…" aria-label="Search applications"></div><select id="filter" aria-label="Filter by status"><option value="all">All statuses</option><option>Wishlist</option><option>Applied</option><option>Assessment</option><option>Interview</option><option>Offer</option><option>Rejected</option></select></div>
-        <div class="table-scroll"><table><thead><tr><th>COMPANY & ROLE</th><th>STATUS</th><th>APPLIED</th><th>NEXT STEP</th><th></th></tr></thead><tbody id="applicationRows"></tbody></table></div>
-        <div class="empty" id="empty"><div class="empty-icon">✧</div><strong>No applications yet</strong><p>Add your first opportunity and keep your search organised.</p><button class="secondary" id="emptyAdd">＋ Add an application</button></div>
-      </article>
-      <aside class="panel prep-panel" id="prepPanel"><div class="panel-heading"><div><div class="eyebrow">SMALL STEPS, BIG MOMENTUM</div><h2>Prep checklist</h2><p>Make time for what moves you forward.</p></div></div><form class="task-form" id="taskForm"><input id="taskInput" placeholder="Add a prep task…" maxlength="90" aria-label="New prep task"><button aria-label="Add task">＋</button></form><div class="task-list" id="taskList"></div><div class="progress-wrap"><div class="progress-label"><span>Weekly progress</span><strong id="progressLabel">0%</strong></div><div class="progress-track"><div id="progressBar"></div></div><small id="progressHint">Add a few tasks to get started.</small></div></aside>
+
+    </div>
+    <div id="ground">
+    <section id="next" aria-labelledby="next-title"><h2 id="next-title">Up next</h2><ol id="next-list"></ol></section>
+
+    <section id="prep" aria-labelledby="prep-title">
+      <h2 id="prep-title">Fuel the rocket</h2>
+      <form id="task-form"><input id="task-input" maxlength="90" placeholder="Add a prep task" aria-label="New prep task"><button type="submit" aria-label="Add task">+</button></form>
+      <ul id="tasks"></ul>
     </section>
-    <footer>Made for the next step <span>✦</span> Your data stays in this browser.</footer>
+
+    <section id="score" aria-labelledby="score-title"><h2 id="score-title">Past “Applied”</h2><p class="huge" id="further"></p><p id="further-note"></p></section>
+
+    <details id="closed"><summary>Rejected <b id="closed-count"></b></summary><ul id="closed-list"></ul></details>
+    <footer>Saved only in this browser. <button id="clear-sample" type="button" hidden>Remove sample data</button></footer>
+    </div>
   </main>
-  <dialog id="appDialog"><form method="dialog" id="applicationForm"><div class="dialog-heading"><div><div class="eyebrow">NEW OPPORTUNITY</div><h2>Add an application</h2></div><button class="close" value="cancel" aria-label="Close">×</button></div><label>Company<input name="company" required maxlength="60" placeholder="e.g. Acme Labs"></label><label>Role<input name="role" required maxlength="70" placeholder="e.g. Software Engineering Intern"></label><div class="form-row"><label>Status<select name="status"><option>Wishlist</option><option selected>Applied</option><option>Assessment</option><option>Interview</option><option>Offer</option><option>Rejected</option></select></label><label>Applied on<input name="date" type="date"></label></div><label>Next step<input name="nextStep" maxlength="90" placeholder="e.g. Follow up next week"></label><div class="dialog-actions"><button class="secondary" value="cancel">Cancel</button><button class="primary" id="saveApplication" value="default">Save application</button></div></form></dialog>
+
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <form id="form">
+      <h2 id="dialog-title">Add application</h2>
+      <label>Company<input name="company" required maxlength="60" autocomplete="off"></label>
+      <label>Role<input name="role" required maxlength="70" autocomplete="off"></label>
+      <div class="two"><label>Stage<select name="status"></select></label><label>Applied on<input name="date" type="date"></label></div>
+      <div class="two"><label>Next step<input name="nextStep" maxlength="90" autocomplete="off" placeholder="Follow up with HR"></label><label>Do it by<input name="due" type="date"></label></div>
+      <div class="actions"><button type="button" class="danger" id="remove">Delete</button><button type="button" class="quiet" id="cancel">Cancel</button><button type="submit" class="go">Save</button></div>
+    </form>
+  </dialog>
+  <div id="toast" role="status" hidden><span></span><button type="button">Undo</button></div>
+
+  <script src="store.js"></script>
   <script src="app.js"></script>
-</body></html>
+</body>
+</html>
