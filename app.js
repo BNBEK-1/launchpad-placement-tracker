@@ -16,7 +16,7 @@
   function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }
   let apps = Store.cleanApplications(read(KEYS.apps), newId);
   let tasks = Store.cleanTasks(read(KEYS.tasks), newId) ?? STARTERS.map((text) => ({ id: newId(), text, done: false }));
-  let editing = null, undo = null, toastTimer;
+  let filter = null, editing = null, undo = null, toastTimer;
 
   function change(update) {
     update();
@@ -46,84 +46,104 @@
 
   // ---------- drawing ----------
 
-  function ticket(app) {
-    const item = make("li", "ticket"), open = make("button", "open");
-    item.draggable = true;
-    item.dataset.id = app.id;
-    open.type = "button";
-    open.append(make("strong", "", app.company), make("span", "", app.role));
-    const when = Store.dueLabel(app.due, localDay());
-    if (app.nextStep && when && app.status !== Store.CLOSED) open.append(make("span", `when${app.due < localDay() ? " late" : ""}`, when));
-    open.addEventListener("click", () => openDialog(app));
-    item.append(open);
-    const next = Store.nextStage(app.status);
-    if (next) {
-      const button = make("button", "move", `Move to ${next}`);
-      button.type = "button";
-      button.setAttribute("aria-label", `Move ${app.company} to ${next}`);
-      button.addEventListener("click", () => moveTo(app.id, next));
-      item.append(button);
+  function icon(name) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), use = document.createElementNS(svg.namespaceURI, "use");
+    svg.setAttribute("class", "icon");
+    svg.setAttribute("aria-hidden", "true");
+    use.setAttribute("href", `#i-${name}`);
+    svg.append(use);
+    return svg;
+  }
+
+  function action(label, className, run) {
+    const button = make("button", className, label);
+    button.type = "button";
+    button.addEventListener("click", run);
+    return button;
+  }
+
+  function finishStep(app) {
+    const { nextStep, due } = app;
+    change(() => { app.nextStep = app.due = ""; });
+    say(`Done: ${nextStep}`, () => change(() => Object.assign(app, { nextStep, due })));
+  }
+
+  // The banner always shows the one thing to do now.
+  function renderHero(app) {
+    const fill = (lead, title, note, ...actions) => {
+      $("hero-lead").textContent = lead;
+      $("hero-title").textContent = title;
+      $("hero-note").replaceChildren(...note);
+      $("hero-actions").replaceChildren(...actions);
+    };
+    if (app) {
+      const due = Store.dueLabel(app.due, localDay());
+      fill(`${app.company}, ${app.role}`, app.nextStep, due ? [icon("clock"), due] : ["No date set"],
+        action("Mark done", "solid", () => finishStep(app)), action("Open", "outline", () => openDialog(app)));
+    } else if (!apps.length) {
+      fill("Where do you want to work?", "Add your first application.", ["Follow it from wishlist to offer."],
+        action("Add application", "solid", () => openDialog()), action("Load sample data", "outline", loadSample));
+    } else {
+      fill("Nothing is due.", "Plan your next step.", ["Open an application and add what to do next."],
+        action("Add application", "solid", () => openDialog()));
     }
+  }
+
+  function renderStages() {
+    $("stages").replaceChildren(...[...Store.STAGES, Store.CLOSED].map((stage) => {
+      const tile = action("", "tile", () => { filter = filter === stage ? null : stage; render(); document.querySelector(`[data-stage="${stage}"]`).focus(); });
+      tile.dataset.stage = stage;
+      tile.setAttribute("aria-pressed", filter === stage);
+      tile.append(icon(stage), make("span", "", stage), make("b", "", apps.filter((app) => app.status === stage).length));
+      tile.addEventListener("dragover", (event) => { event.preventDefault(); tile.classList.add("over"); });
+      tile.addEventListener("dragleave", () => tile.classList.remove("over"));
+      tile.addEventListener("drop", (event) => { event.preventDefault(); tile.classList.remove("over"); moveTo(event.dataTransfer.getData("text/plain"), stage); });
+      return tile;
+    }));
+  }
+
+  function card(app) {
+    const item = make("li", "card"), open = action("", "open", () => openDialog(app)), stage = make("span", "pill"), when = make("span", "when");
+    const due = app.nextStep && app.status !== Store.CLOSED ? Store.dueLabel(app.due, localDay()) : "";
+    item.draggable = true;
+    stage.append(icon(app.status), app.status);
+    open.append(make("strong", "", app.company), make("span", "role", app.role), stage);
+    if (due) { when.append(icon("clock"), due); when.classList.toggle("late", app.due < localDay()); }
+    const foot = make("div", "foot"), next = Store.nextStage(app.status);
+    foot.append(when);
+    if (next) {
+      const button = action(next, "move", () => moveTo(app.id, next));
+      button.setAttribute("aria-label", `Move ${app.company} to ${next}`);
+      button.title = `Move to ${next}`;
+      button.prepend("Move to ");
+      foot.append(button);
+    }
+    item.append(open, foot);
     item.addEventListener("dragstart", (event) => { event.dataTransfer.setData("text/plain", app.id); item.classList.add("dragging"); });
     item.addEventListener("dragend", () => item.classList.remove("dragging"));
     return item;
   }
 
-  function renderRoute() {
-    const query = $("search").value, shown = apps.filter((app) => Store.matches(app, query)).sort((a, b) => b.created - a.created);
-    $("stages").replaceChildren(...Store.STAGES.map((stage, i) => {
-      const column = make("section", "stage"), head = make("header"), list = make("ul"), rows = shown.filter((app) => app.status === stage);
-      column.style.setProperty("--i", i);
-      column.dataset.stage = stage;
-      column.setAttribute("aria-label", stage);
-      head.append(make("h3", "", stage), make("b", "", rows.length));
-      list.append(...rows.map(ticket));
-      column.append(head, list);
-      column.addEventListener("dragover", (event) => { event.preventDefault(); column.classList.add("over"); });
-      column.addEventListener("dragleave", (event) => { if (!column.contains(event.relatedTarget)) column.classList.remove("over"); });
-      column.addEventListener("drop", (event) => { event.preventDefault(); column.classList.remove("over"); moveTo(event.dataTransfer.getData("text/plain"), stage); });
-      return column;
-    }));
-    const closed = shown.filter((app) => app.status === Store.CLOSED);
-    $("closed").hidden = !closed.length;
-    $("closed-count").textContent = closed.length;
-    $("closed-list").replaceChildren(...closed.map(ticket));
-
-    const note = $("none");
-    note.hidden = shown.length > 0;
-    if (!apps.length) {
-      const sample = make("button", "", "Load sample data");
-      sample.type = "button";
-      sample.addEventListener("click", loadSample);
-      note.replaceChildren("Nothing on the pad yet. Add a company you like, or ", sample, " to look around.");
-    } else note.textContent = `No application matches “${query.trim()}”.`;
-    drawArc();
+  function renderCards() {
+    const query = $("search").value.trim();
+    const shown = apps.filter((app) => Store.matches(app, query) && (filter ? app.status === filter : query || app.status !== Store.CLOSED)).sort((a, b) => b.created - a.created);
+    $("apps-title").textContent = filter ?? "All applications";
+    $("show-all").hidden = !filter;
+    $("cards").replaceChildren(...shown.map(card));
+    $("none").hidden = shown.length > 0;
+    $("none").textContent = query ? `No application matches “${query}”.` : filter ? `Nothing in ${filter} yet.` : apps.length ? "No open applications." : "Your applications will show up here.";
   }
 
-  // The dashed path runs through a marker above each column.
-  function drawArc() {
-    const svg = $("arc"), area = $("route").getBoundingClientRect(), columns = [...document.querySelectorAll(".stage")];
-    if (getComputedStyle(svg).display === "none" || !columns.length) return;
-    const points = columns.map((column) => { const box = column.getBoundingClientRect(); return [box.left - area.left + 22, box.top - area.top - 12]; });
-    const shape = (tag, values) => { const node = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const key in values) node.setAttribute(key, values[key]); return node; };
-    const line = points.slice(1).reduce((path, [x, y], i) => { const [a, b] = points[i], half = (a + x) / 2; return `${path}C${half} ${b} ${half} ${y} ${x} ${y}`; }, `M-10 ${points[0][1] + 14}L${points[0]}`);
-    const [lastX, lastY] = points.at(-1);
-    svg.replaceChildren(shape("path", { d: `${line}Q${lastX + 90} ${lastY - 4} ${area.width + 10} ${lastY - 44}` }),
-      ...points.map(([cx, cy], i) => shape("circle", { cx, cy, r: 9, class: apps.some((app) => app.status === Store.STAGES[i]) ? "on" : "" })));
-  }
-
-  function renderNext() {
-    const rows = Store.upNext(apps, 5), today = localDay();
+  function renderNext(rows) {
+    const today = localDay();
     $("next-list").replaceChildren(...rows.map((app) => {
-      const item = make("li"), button = make("button"), due = Store.dueLabel(app.due, today);
-      button.type = "button";
-      button.append(make("strong", "", app.nextStep), make("span", "", `${app.company}, ${app.role}`));
+      const item = make("li"), button = action("", "", () => openDialog(app)), due = Store.dueLabel(app.due, today);
+      button.append(make("strong", "", app.nextStep), make("span", "", app.company));
       if (due) button.append(make("em", app.due < today ? "late" : "", due));
-      button.addEventListener("click", () => openDialog(app));
       item.append(button);
       return item;
     }));
-    if (!rows.length) $("next-list").append(make("li", "", "Give an application a next step and it shows up here."));
+    if (!rows.length) $("next-list").append(make("li", "", "Nothing else is planned."));
   }
 
   function renderPrep() {
@@ -147,23 +167,20 @@
       item.append(label, remove);
       return item;
     }));
-    const done = tasks.filter((task) => task.done).length, share = tasks.length ? done / tasks.length : 0, height = share * 234;
-    $("fuel").setAttribute("height", height);
-    $("fuel").setAttribute("y", 446 - height);
-    $("fuel-text").textContent = `${Math.round(share * 100)}%`;
-    $("pad").classList.toggle("full", tasks.length > 0 && done === tasks.length);
-    $("fuel-note").textContent = !tasks.length ? "Add prep tasks to fill the tank" : done === tasks.length ? "Tank full. Go for launch!" : `${done} of ${tasks.length} prep tasks done`;
+    const done = tasks.filter((task) => task.done).length;
+    $("prep-count").textContent = tasks.length ? `${done} of ${tasks.length} done` : "";
+    $("prep-bar").firstElementChild.style.width = `${tasks.length ? (done / tasks.length) * 100 : 0}%`;
   }
 
   function render() {
-    renderRoute();
-    renderNext();
+    const [now, ...later] = Store.upNext(apps, 5);
+    renderHero(now);
+    renderStages();
+    renderCards();
+    renderNext(later);
     renderPrep();
     const { sent, further } = Store.progress(apps);
-    $("further").textContent = sent ? `${further}/${sent}` : "0";
-    $("further-note").textContent = sent ? "of the applications you sent reached an assessment, interview or offer." : "Send your first application to start counting.";
-    const active = apps.filter((app) => app.status !== Store.CLOSED).length;
-    $("countdown").textContent = active === 1 ? "1 application in flight" : `${active} applications in flight`;
+    $("score").textContent = sent ? `${further} of ${sent} applications you sent got past “Applied”.` : "";
     $("clear-sample").hidden = !apps.some((app) => app.sample);
   }
 
@@ -219,7 +236,8 @@
   }
 
   $("add").addEventListener("click", () => openDialog());
-  $("search").addEventListener("input", renderRoute);
+  $("search").addEventListener("input", renderCards);
+  $("show-all").addEventListener("click", () => { filter = null; render(); });
   $("task-form").addEventListener("submit", (event) => {
     event.preventDefault();
     const text = $("task-input").value.trim();
@@ -231,7 +249,4 @@
   $("toast").lastElementChild.addEventListener("click", () => { $("toast").hidden = true; undo?.(); });
 
   render();
-  const resized = new ResizeObserver(drawArc);
-  resized.observe($("route"));
-  document.fonts?.ready.then(drawArc);
 }

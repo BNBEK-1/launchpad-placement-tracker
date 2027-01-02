@@ -4,68 +4,74 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Launchpad</title>
-  <meta name="description" content="Track internship and job applications from wishlist to offer, and fuel up with a prep checklist. Everything stays in your browser.">
-  <meta name="theme-color" content="#143a52">
+  <meta name="description" content="Track internship and job applications from wishlist to offer. Everything stays in your browser.">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <aside id="pad">
-    <div class="name"><h1>Launchpad</h1><p id="countdown"></p></div>
-    <svg id="scene" viewBox="0 0 320 900" preserveAspectRatio="xMidYMax slice" role="img" aria-labelledby="scene-title">
-      <title id="scene-title">A rocket that fills with fuel as you finish prep tasks</title>
-      <defs><clipPath id="hull"><path d="M160 150C196 190 206 246 206 306V446H114V306C114 246 124 190 160 150Z"/></clipPath></defs>
-      <g fill="#fbf4e4"><circle cx="34" cy="176" r="2"/><circle cx="104" cy="150" r="1.8"/><circle cx="186" cy="190" r="2.2"/><circle cx="60" cy="290" r="1.8"/><circle cx="286" cy="330" r="2"/><circle cx="26" cy="400" r="1.6"/><circle cx="118" cy="330" r="1.6"/><circle cx="298" cy="440" r="1.6"/></g>
-      <circle cx="252" cy="222" r="34" fill="#f6c44f"/><circle cx="240" cy="212" r="6" fill="#e0a92f"/><circle cx="262" cy="234" r="8" fill="#e0a92f"/><circle cx="264" cy="210" r="3.5" fill="#e0a92f"/>
-      <g transform="translate(0 280)">
-      <path d="M0 470C50 436 96 456 130 440S230 420 320 452V620H0Z" fill="#e97b4a"/><path d="M0 512C70 480 130 506 190 490S280 478 320 492V620H0Z" fill="#d55a33"/>
-      <g id="tower" fill="none" stroke="#0c2536" stroke-width="5"><path d="M44 560V236M78 560V236M44 236H78"/><path d="M44 560L78 520 44 480 78 440 44 400 78 360 44 320 78 280 44 236" stroke-width="3"/><path d="M78 300H112M78 400H112" stroke-width="7"/></g>
-      <g id="rocket">
-        <g id="flame"><path d="M132 462C118 512 148 528 160 590 172 528 202 512 188 462Z" fill="#f6c44f"/><path d="M144 462C138 496 154 506 160 546 166 506 182 496 176 462Z" fill="#fff6dc"/></g>
-        <path d="M114 350L74 424V474L114 444ZM206 350L246 424V474L206 444Z" fill="#ee4f27"/><path d="M206 350L246 424V474L206 444Z" fill="#c93d1b"/>
-        <path d="M160 150C196 190 206 246 206 306V446H114V306C114 246 124 190 160 150Z" fill="#fbf4e4"/>
-        <g clip-path="url(#hull)"><rect id="fuel" x="100" y="446" width="120" height="0" fill="#f6c44f"/><path d="M178 140H220V450H178Z" fill="#0c2536" opacity=".12"/><path d="M100 130H220V212H100Z" fill="#ee4f27"/><path d="M178 130H220V212H178Z" fill="#c93d1b"/></g>
-        <circle cx="160" cy="262" r="25" fill="#143a52" stroke="#0c2536" stroke-width="6"/><path d="M146 254C150 246 158 242 166 243" stroke="#8fd0e4" stroke-width="5" stroke-linecap="round" fill="none"/>
-        <path d="M122 446H198L190 466H130Z" fill="#0c2536"/>
-        <text id="fuel-text" x="160" y="402" text-anchor="middle">0%</text>
-      </g>
-      <path d="M96 560H224L240 580H80Z" fill="#0c2536"/><path d="M0 576H320V620H0Z" fill="#0c2536"/>
-      </g>
-    </svg>
-    <p class="fuel-note" id="fuel-note" aria-live="polite"></p>
-  </aside>
+  <svg hidden aria-hidden="true">
+    <symbol id="i-Wishlist" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.5L6 20Z"/></symbol>
+    <symbol id="i-Applied" viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 3.5 3.5 7Z"/><path class="line" d="M21 3 10 14"/></symbol>
+    <symbol id="i-Assessment" viewBox="0 0 24 24"><path d="M5 5h14v16H5Z"/><path class="line" d="M9 3h6v4H9ZM8.5 13.5l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-Interview" viewBox="0 0 24 24"><path d="M3 5h14v10H9l-4 4v-4H3Z"/><path class="line" d="M20 9h1v9h-2v3l-3.5-3H12"/></symbol>
+    <symbol id="i-Offer" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path class="line" d="M8.5 14 7 21l5-2.5 5 2.5-1.5-7"/></symbol>
+    <symbol id="i-Rejected" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path class="line" d="m9 9 6 6M15 9l-6 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path class="line" d="M12 7v5l3.5 2"/></symbol>
+  </svg>
 
-  <main>
-    <div id="sky">
-    <div class="bar">
-      <input id="search" type="search" placeholder="Find a company, role or next step" aria-label="Find an application">
+  <div class="page">
+    <header class="top">
+      <h1><img src="icon.svg" alt="" width="34" height="34">Launchpad</h1>
+      <input id="search" type="search" placeholder="Search company, role or next step" aria-label="Search applications">
       <button class="go" id="add" type="button">Add application</button>
-    </div>
+    </header>
 
-    <section id="route" aria-labelledby="route-title">
-      <h2 id="route-title">Flight path</h2>
-      <svg class="clouds" viewBox="0 0 900 260" aria-hidden="true"><path d="M70 210c-50 0-52-62-6-66 6-50 80-60 98-16 44-22 86 14 70 48 34 4 30 34 2 34Z"/><path d="M520 130c-38 0-40-46-5-50 6-38 60-46 74-12 34-16 64 10 54 36 26 2 22 26 2 26Z"/><path d="M690 250c-58 0-60-70-8-76 8-58 92-68 112-18 52-24 98 16 82 56 38 4 34 38 4 38Z"/></svg>
-      <svg id="arc" aria-hidden="true"></svg>
-      <div id="stages"></div>
-      <p id="none" hidden></p>
-    </section>
+    <main>
+      <section id="hero" aria-labelledby="hero-title">
+        <div>
+          <p id="hero-lead"></p>
+          <h2 id="hero-title"></h2>
+          <p id="hero-note"></p>
+          <div id="hero-actions"></div>
+        </div>
+        <svg viewBox="0 0 360 260" aria-hidden="true">
+          <path d="M10 236C96 228 150 196 188 142" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.5" stroke-dasharray="1 9" stroke-linecap="round"/>
+          <g transform="translate(238 104) rotate(38)">
+            <path d="M-29 20-58 56V84L-26 64ZM29 20 58 56V84L26 64Z" fill="#a9d3b5"/>
+            <path d="M-12 76H12L0 112Z" fill="#dcefe1"/>
+            <path d="M0-92C26-66 34-34 34 4 34 30 28 52 20 72H-20C-28 52-34 30-34 4-34-34-26-66 0-92Z" fill="#fff"/>
+            <path d="M0-92C26-66 34-34 34 4 34 30 28 52 20 72H6C14 40 16-44 0-92Z" fill="#e3efe7"/>
+            <circle cy="-16" r="14" fill="#2f7d46"/><path d="M-7-19a8 8 0 0 1 7-6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </section>
 
-    </div>
-    <div id="ground">
-    <section id="next" aria-labelledby="next-title"><h2 id="next-title">Up next</h2><ol id="next-list"></ol></section>
+      <section aria-labelledby="stages-title">
+        <h2 id="stages-title">Stages</h2>
+        <div id="stages"></div>
+      </section>
 
-    <section id="prep" aria-labelledby="prep-title">
-      <h2 id="prep-title">Fuel the rocket</h2>
-      <form id="task-form"><input id="task-input" maxlength="90" placeholder="Add a prep task" aria-label="New prep task"><button type="submit" aria-label="Add task">+</button></form>
-      <ul id="tasks"></ul>
-    </section>
+      <section aria-labelledby="apps-title">
+        <div class="head"><h2 id="apps-title"></h2><button id="show-all" type="button" hidden>Show all</button></div>
+        <ul id="cards"></ul>
+        <p id="none" hidden></p>
+      </section>
+    </main>
 
-    <section id="score" aria-labelledby="score-title"><h2 id="score-title">Past “Applied”</h2><p class="huge" id="further"></p><p id="further-note"></p></section>
+    <aside>
+      <section aria-labelledby="next-title"><h2 id="next-title">After that</h2><ol id="next-list"></ol></section>
+      <section aria-labelledby="prep-title">
+        <div class="head"><h2 id="prep-title">Prep</h2><span id="prep-count" aria-live="polite"></span></div>
+        <div id="prep-bar" aria-hidden="true"><i></i></div>
+        <ul id="tasks"></ul>
+        <form id="task-form"><input id="task-input" maxlength="90" placeholder="Add a prep task" aria-label="New prep task"><button type="submit">Add</button></form>
+      </section>
+      <p id="score"></p>
+    </aside>
 
-    <details id="closed"><summary>Rejected <b id="closed-count"></b></summary><ul id="closed-list"></ul></details>
     <footer>Saved only in this browser. <button id="clear-sample" type="button" hidden>Remove sample data</button></footer>
-    </div>
-  </main>
+  </div>
 
   <dialog id="dialog" aria-labelledby="dialog-title">
     <form id="form">
